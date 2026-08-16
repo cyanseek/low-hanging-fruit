@@ -1,0 +1,14 @@
+{
+  "results": [
+    {
+      "id": "https://openalex.org/W123",
+      "display_name": "A Fixture Work for LLM Evaluation",
+      "doi": "https://doi.org/10.0000/fixture",
+      "publication_date": "2026-01-03",
+      "cited_by_count": 2,
+      "authorships": [{"author": {"display_name": "Lin Fixture"}}],
+      "primary_location": {"landing_page_url": "https://example.invalid/openalex-fixture"},
+      "abstract_inverted_index": {"Static": [0], "fixture": [1], "abstract": [2]}
+    }
+  ]
+}

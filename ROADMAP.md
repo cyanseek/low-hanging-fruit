@@ -1,0 +1,29 @@
+# Roadmap
+
+The roadmap is directional and does not describe current capabilities.
+
+## v0.2 candidates
+
+- Add versioned source snapshots and richer cross-source entity resolution.
+- Add optional formal-verification adapters with explicit toolchain provenance.
+- Add a safe reproduction planner that records environments and commands without
+  executing untrusted projects.
+- Calibrate ranking dimensions against opt-in historical decision outcomes while
+  continuing to avoid unsupported success probabilities.
+- Add portable SARIF/JUnit verification summaries for CI consumers.
+- Expand controlled Replay fixtures and contamination/exposure documentation.
+- Improve report localization beyond English and Chinese without weakening the
+  stable machine contract.
+
+## Longer-term questions
+
+- How should opportunity status corrections propagate without erasing the
+  original evidence trail?
+- Which benchmark can measure useful opportunity selection rather than report
+  fluency?
+- Which proof-assistant integrations offer a narrow, auditable boundary suitable
+  for local-first installation?
+
+Scope remains intentionally narrow: no cloud account system, arbitrary external
+code execution, automatic paper writing, or automatic public breakthrough
+announcements.

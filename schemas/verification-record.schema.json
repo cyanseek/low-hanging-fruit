@@ -1,0 +1,180 @@
+{
+  "$defs": {
+    "Assessment": {
+      "enum": [
+        "passed",
+        "failed",
+        "pending",
+        "unknown",
+        "not_applicable"
+      ],
+      "title": "Assessment",
+      "type": "string"
+    },
+    "ExecutionStatus": {
+      "enum": [
+        "completed",
+        "failed",
+        "skipped"
+      ],
+      "title": "ExecutionStatus",
+      "type": "string"
+    },
+    "ReproductionRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "arguments": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Arguments",
+          "type": "array"
+        },
+        "environment": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Environment",
+          "type": "object"
+        },
+        "status": {
+          "pattern": "^recorded_not_executed$",
+          "title": "Status",
+          "type": "string"
+        },
+        "trusted_fixture": {
+          "default": false,
+          "title": "Trusted Fixture",
+          "type": "boolean"
+        },
+        "notes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Notes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "arguments",
+        "status"
+      ],
+      "title": "ReproductionRecord",
+      "type": "object"
+    },
+    "VerificationStatus": {
+      "enum": [
+        "unverified",
+        "sanity_checked",
+        "mechanically_verified",
+        "independently_reproduced",
+        "statement_matched",
+        "novelty_review_pending",
+        "expert_review_pending",
+        "rejected"
+      ],
+      "title": "VerificationStatus",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "minLength": 1,
+      "title": "Id",
+      "type": "string"
+    },
+    "opportunity_id": {
+      "minLength": 1,
+      "title": "Opportunity Id",
+      "type": "string"
+    },
+    "correctness": {
+      "$ref": "#/$defs/Assessment"
+    },
+    "statement_match": {
+      "$ref": "#/$defs/Assessment"
+    },
+    "novelty": {
+      "$ref": "#/$defs/Assessment"
+    },
+    "verifier": {
+      "minLength": 1,
+      "title": "Verifier",
+      "type": "string"
+    },
+    "input_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Input Hash",
+      "type": "string"
+    },
+    "output_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Output Hash",
+      "type": "string"
+    },
+    "execution_status": {
+      "$ref": "#/$defs/ExecutionStatus"
+    },
+    "status": {
+      "$ref": "#/$defs/VerificationStatus"
+    },
+    "conclusion": {
+      "minLength": 1,
+      "title": "Conclusion",
+      "type": "string"
+    },
+    "checks": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Checks",
+      "type": "array"
+    },
+    "limitations": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Limitations",
+      "type": "array"
+    },
+    "verified_at": {
+      "format": "date-time",
+      "title": "Verified At",
+      "type": "string"
+    },
+    "independent_of_generation": {
+      "title": "Independent Of Generation",
+      "type": "boolean"
+    },
+    "reproduction": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ReproductionRecord"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "id",
+    "opportunity_id",
+    "correctness",
+    "statement_match",
+    "novelty",
+    "verifier",
+    "input_hash",
+    "output_hash",
+    "execution_status",
+    "status",
+    "conclusion",
+    "verified_at",
+    "independent_of_generation"
+  ],
+  "title": "VerificationRecord",
+  "type": "object"
+}

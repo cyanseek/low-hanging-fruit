@@ -1,0 +1,33 @@
+name: Research status or source correction
+description: Suggest a correction to a source, statement boundary, or claim status.
+title: "[Evidence]: "
+labels: [evidence]
+body:
+  - type: textarea
+    id: claim
+    attributes:
+      label: Exact claim or opportunity
+      description: Quote only the shortest text needed to identify it.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Primary or official evidence
+      description: Include stable links, dates, and the statement they support or contradict.
+    validations:
+      required: true
+  - type: dropdown
+    id: gate
+    attributes:
+      label: Affected gate
+      options: [Correctness, Statement match, Novelty, Source metadata, Other]
+    validations:
+      required: true
+  - type: checkboxes
+    id: synthetic
+    attributes:
+      label: Data safety
+      options:
+        - label: I removed credentials, private data, and unpublished confidential material.
+          required: true

@@ -1,0 +1,139 @@
+{
+  "$defs": {
+    "WorkMode": {
+      "enum": [
+        "discover",
+        "inspect",
+        "replay",
+        "expand",
+        "verify"
+      ],
+      "title": "WorkMode",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "query": {
+      "minLength": 1,
+      "title": "Query",
+      "type": "string"
+    },
+    "modes": {
+      "items": {
+        "$ref": "#/$defs/WorkMode"
+      },
+      "minItems": 1,
+      "title": "Modes",
+      "type": "array"
+    },
+    "language": {
+      "minLength": 2,
+      "title": "Language",
+      "type": "string"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "project_version": {
+      "minLength": 1,
+      "title": "Project Version",
+      "type": "string"
+    },
+    "codex_version": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Codex Version"
+    },
+    "git_commit": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Git Commit"
+    },
+    "command_arguments": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Command Arguments",
+      "type": "array"
+    },
+    "skill_version": {
+      "minLength": 1,
+      "title": "Skill Version",
+      "type": "string"
+    },
+    "artifact_files": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Artifact Files",
+      "type": "object"
+    },
+    "source_count": {
+      "minimum": 0,
+      "title": "Source Count",
+      "type": "integer"
+    },
+    "verification_results": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "title": "Verification Results",
+      "type": "object"
+    },
+    "errors_and_degradations": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Errors And Degradations",
+      "type": "array"
+    },
+    "cost": {
+      "anyOf": [
+        {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Cost"
+    }
+  },
+  "required": [
+    "query",
+    "modes",
+    "language",
+    "created_at",
+    "project_version",
+    "skill_version",
+    "source_count"
+  ],
+  "title": "RunManifest",
+  "type": "object"
+}

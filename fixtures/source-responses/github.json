@@ -1,0 +1,13 @@
+{
+  "items": [
+    {
+      "full_name": "fixture/research-tool",
+      "html_url": "https://github.com/fixture/research-tool",
+      "description": "Static fixture repository",
+      "created_at": "2026-01-05T00:00:00Z",
+      "updated_at": "2026-01-06T00:00:00Z",
+      "stargazers_count": 7,
+      "owner": {"login": "fixture"}
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "arguments": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Arguments",
+      "type": "array"
+    },
+    "environment": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Environment",
+      "type": "object"
+    },
+    "status": {
+      "pattern": "^recorded_not_executed$",
+      "title": "Status",
+      "type": "string"
+    },
+    "trusted_fixture": {
+      "default": false,
+      "title": "Trusted Fixture",
+      "type": "boolean"
+    },
+    "notes": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Notes",
+      "type": "array"
+    }
+  },
+  "required": [
+    "arguments",
+    "status"
+  ],
+  "title": "ReproductionRecord",
+  "type": "object"
+}

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <entry>
+    <id>https://arxiv.org/abs/2601.00001v1</id>
+    <updated>2026-01-02T00:00:00Z</updated>
+    <published>2026-01-01T00:00:00Z</published>
+    <title>A Fixture Paper for Verifiable Mathematics</title>
+    <summary>Static response used only by offline adapter tests.</summary>
+    <author><name>Ada Fixture</name></author>
+  </entry>
+</feed>

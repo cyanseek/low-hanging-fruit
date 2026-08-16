@@ -1,0 +1,14 @@
+{
+  "items": [
+    {
+      "question_id": 42,
+      "title": "A fixture MathOverflow question",
+      "link": "https://mathoverflow.net/questions/42/fixture",
+      "creation_date": 1767225600,
+      "score": 3,
+      "answer_count": 1,
+      "is_answered": true,
+      "owner": {"display_name": "MO Fixture"}
+    }
+  ]
+}

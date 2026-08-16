@@ -1,0 +1,15 @@
+{
+  "message": {
+    "items": [
+      {
+        "DOI": "10.0000/crossref-fixture",
+        "URL": "https://doi.org/10.0000/crossref-fixture",
+        "title": ["A Crossref Fixture Article"],
+        "author": [{"given": "Cora", "family": "Fixture"}],
+        "published-online": {"date-parts": [[2026, 1, 4]]},
+        "type": "journal-article",
+        "publisher": "Fixture Press"
+      }
+    ]
+  }
+}

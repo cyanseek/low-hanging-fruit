@@ -1,0 +1,776 @@
+{
+  "$defs": {
+    "Campaign": {
+      "additionalProperties": false,
+      "properties": {
+        "canonical_problem": {
+          "minLength": 1,
+          "title": "Canonical Problem",
+          "type": "string"
+        },
+        "success_contract": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Success Contract",
+          "type": "array"
+        },
+        "confirmed_facts": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Confirmed Facts",
+          "type": "array"
+        },
+        "non_success_variants": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Non Success Variants",
+          "type": "array"
+        },
+        "method_freedom": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Method Freedom",
+          "type": "array"
+        },
+        "evidence_requirements": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Evidence Requirements",
+          "type": "array"
+        },
+        "output_contract": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Output Contract",
+          "type": "array"
+        },
+        "verification_method": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Verification Method",
+          "type": "array"
+        },
+        "prompt_zh_cn": {
+          "minLength": 1,
+          "title": "Prompt Zh Cn",
+          "type": "string"
+        },
+        "prompt_en": {
+          "minLength": 1,
+          "title": "Prompt En",
+          "type": "string"
+        }
+      },
+      "required": [
+        "canonical_problem",
+        "success_contract",
+        "confirmed_facts",
+        "non_success_variants",
+        "method_freedom",
+        "evidence_requirements",
+        "output_contract",
+        "verification_method",
+        "prompt_zh_cn",
+        "prompt_en"
+      ],
+      "title": "Campaign",
+      "type": "object"
+    },
+    "OpportunityCard": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "title_en": {
+          "minLength": 1,
+          "title": "Title En",
+          "type": "string"
+        },
+        "title_zh_cn": {
+          "minLength": 1,
+          "title": "Title Zh Cn",
+          "type": "string"
+        },
+        "domain": {
+          "minLength": 1,
+          "title": "Domain",
+          "type": "string"
+        },
+        "modes": {
+          "items": {
+            "$ref": "#/$defs/WorkMode"
+          },
+          "minItems": 1,
+          "title": "Modes",
+          "type": "array"
+        },
+        "summary_en": {
+          "minLength": 1,
+          "title": "Summary En",
+          "type": "string"
+        },
+        "summary_zh_cn": {
+          "minLength": 1,
+          "title": "Summary Zh Cn",
+          "type": "string"
+        },
+        "exact_target": {
+          "minLength": 1,
+          "title": "Exact Target",
+          "type": "string"
+        },
+        "parent_problem_boundary": {
+          "minLength": 1,
+          "title": "Parent Problem Boundary",
+          "type": "string"
+        },
+        "importance": {
+          "minLength": 1,
+          "title": "Importance",
+          "type": "string"
+        },
+        "why_now": {
+          "minLength": 1,
+          "title": "Why Now",
+          "type": "string"
+        },
+        "success_artifact": {
+          "minLength": 1,
+          "title": "Success Artifact",
+          "type": "string"
+        },
+        "ai_fit_reason": {
+          "minLength": 1,
+          "title": "Ai Fit Reason",
+          "type": "string"
+        },
+        "ai_failure_modes": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Ai Failure Modes",
+          "type": "array"
+        },
+        "verification_plan": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Verification Plan",
+          "type": "array"
+        },
+        "discovery_difficulty": {
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Discovery Difficulty",
+          "type": "integer"
+        },
+        "verification_difficulty": {
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Verification Difficulty",
+          "type": "integer"
+        },
+        "background_burden": {
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Background Burden",
+          "type": "integer"
+        },
+        "literature_ambiguity": {
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Literature Ambiguity",
+          "type": "integer"
+        },
+        "competition_pressure": {
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Competition Pressure",
+          "type": "integer"
+        },
+        "impact": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Impact",
+          "type": "integer"
+        },
+        "ai_fit": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Ai Fit",
+          "type": "integer"
+        },
+        "verifiability": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Verifiability",
+          "type": "integer"
+        },
+        "timing": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Timing",
+          "type": "integer"
+        },
+        "understandability": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Understandability",
+          "type": "integer"
+        },
+        "lhf_rank": {
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "title": "Lhf Rank",
+          "type": "number"
+        },
+        "score_breakdown": {
+          "$ref": "#/$defs/ScoreBreakdown"
+        },
+        "score_rationale": {
+          "$ref": "#/$defs/ScoreRationale"
+        },
+        "current_status": {
+          "$ref": "#/$defs/VerificationStatus"
+        },
+        "uncertainties": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Uncertainties",
+          "type": "array"
+        },
+        "source_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Source Ids",
+          "type": "array"
+        },
+        "recommended_next_step": {
+          "minLength": 1,
+          "title": "Recommended Next Step",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title_en",
+        "title_zh_cn",
+        "domain",
+        "modes",
+        "summary_en",
+        "summary_zh_cn",
+        "exact_target",
+        "parent_problem_boundary",
+        "importance",
+        "why_now",
+        "success_artifact",
+        "ai_fit_reason",
+        "ai_failure_modes",
+        "verification_plan",
+        "discovery_difficulty",
+        "verification_difficulty",
+        "background_burden",
+        "literature_ambiguity",
+        "competition_pressure",
+        "impact",
+        "ai_fit",
+        "verifiability",
+        "timing",
+        "understandability",
+        "lhf_rank",
+        "score_breakdown",
+        "score_rationale",
+        "current_status",
+        "uncertainties",
+        "source_ids",
+        "recommended_next_step"
+      ],
+      "title": "OpportunityCard",
+      "type": "object"
+    },
+    "ReplayCard": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "event": {
+          "$ref": "#/$defs/SolutionEvent"
+        },
+        "information_exposure": {
+          "minLength": 1,
+          "title": "Information Exposure",
+          "type": "string"
+        },
+        "alternative_routes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Alternative Routes",
+          "type": "array"
+        },
+        "method_relationship": {
+          "minLength": 1,
+          "title": "Method Relationship",
+          "type": "string"
+        },
+        "follow_on_opportunities": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Follow On Opportunities",
+          "type": "array"
+        },
+        "unconfirmed_information": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Unconfirmed Information",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "event",
+        "information_exposure",
+        "alternative_routes",
+        "method_relationship",
+        "follow_on_opportunities",
+        "unconfirmed_information"
+      ],
+      "title": "ReplayCard",
+      "type": "object"
+    },
+    "ScoreBreakdown": {
+      "additionalProperties": false,
+      "properties": {
+        "impact": {
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "title": "Impact",
+          "type": "number"
+        },
+        "ai_fit": {
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "title": "Ai Fit",
+          "type": "number"
+        },
+        "verifiability": {
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "title": "Verifiability",
+          "type": "number"
+        },
+        "timing": {
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "title": "Timing",
+          "type": "number"
+        },
+        "understandability": {
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "title": "Understandability",
+          "type": "number"
+        }
+      },
+      "required": [
+        "impact",
+        "ai_fit",
+        "verifiability",
+        "timing",
+        "understandability"
+      ],
+      "title": "ScoreBreakdown",
+      "type": "object"
+    },
+    "ScoreRationale": {
+      "additionalProperties": false,
+      "properties": {
+        "impact": {
+          "minLength": 1,
+          "title": "Impact",
+          "type": "string"
+        },
+        "ai_fit": {
+          "minLength": 1,
+          "title": "Ai Fit",
+          "type": "string"
+        },
+        "verifiability": {
+          "minLength": 1,
+          "title": "Verifiability",
+          "type": "string"
+        },
+        "timing": {
+          "minLength": 1,
+          "title": "Timing",
+          "type": "string"
+        },
+        "understandability": {
+          "minLength": 1,
+          "title": "Understandability",
+          "type": "string"
+        }
+      },
+      "required": [
+        "impact",
+        "ai_fit",
+        "verifiability",
+        "timing",
+        "understandability"
+      ],
+      "title": "ScoreRationale",
+      "type": "object"
+    },
+    "SolutionEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "original_problem": {
+          "minLength": 1,
+          "title": "Original Problem",
+          "type": "string"
+        },
+        "first_public_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "First Public At"
+        },
+        "solution_type": {
+          "minLength": 1,
+          "title": "Solution Type",
+          "type": "string"
+        },
+        "current_credibility": {
+          "minLength": 1,
+          "title": "Current Credibility",
+          "type": "string"
+        },
+        "known_method_families": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Known Method Families",
+          "type": "array"
+        },
+        "source_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Source Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "original_problem",
+        "first_public_at",
+        "solution_type",
+        "current_credibility",
+        "known_method_families",
+        "source_ids"
+      ],
+      "title": "SolutionEvent",
+      "type": "object"
+    },
+    "SourceMetadata": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "minLength": 1,
+          "title": "Key",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "key",
+        "value"
+      ],
+      "title": "SourceMetadata",
+      "type": "object"
+    },
+    "SourceRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "url": {
+          "minLength": 1,
+          "title": "Url",
+          "type": "string"
+        },
+        "source_type": {
+          "minLength": 1,
+          "title": "Source Type",
+          "type": "string"
+        },
+        "authors": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Authors",
+          "type": "array"
+        },
+        "published_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Published At"
+        },
+        "retrieved_at": {
+          "format": "date-time",
+          "title": "Retrieved At",
+          "type": "string"
+        },
+        "primary": {
+          "title": "Primary",
+          "type": "boolean"
+        },
+        "snippet": {
+          "title": "Snippet",
+          "type": "string"
+        },
+        "identifier": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Identifier"
+        },
+        "supports": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Supports",
+          "type": "array"
+        },
+        "confidence": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "content_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Content Hash",
+          "type": "string"
+        },
+        "metadata": {
+          "items": {
+            "$ref": "#/$defs/SourceMetadata"
+          },
+          "title": "Metadata",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "url",
+        "source_type",
+        "authors",
+        "published_at",
+        "retrieved_at",
+        "primary",
+        "snippet",
+        "identifier",
+        "supports",
+        "confidence",
+        "content_hash",
+        "metadata"
+      ],
+      "title": "SourceRecord",
+      "type": "object"
+    },
+    "VerificationStatus": {
+      "enum": [
+        "unverified",
+        "sanity_checked",
+        "mechanically_verified",
+        "independently_reproduced",
+        "statement_matched",
+        "novelty_review_pending",
+        "expert_review_pending",
+        "rejected"
+      ],
+      "title": "VerificationStatus",
+      "type": "string"
+    },
+    "WorkMode": {
+      "enum": [
+        "discover",
+        "inspect",
+        "replay",
+        "expand",
+        "verify"
+      ],
+      "title": "WorkMode",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "pattern": "^1\\.0\\.0$",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "query": {
+      "minLength": 1,
+      "title": "Query",
+      "type": "string"
+    },
+    "modes": {
+      "items": {
+        "$ref": "#/$defs/WorkMode"
+      },
+      "minItems": 1,
+      "title": "Modes",
+      "type": "array"
+    },
+    "language": {
+      "minLength": 2,
+      "title": "Language",
+      "type": "string"
+    },
+    "best_next_step": {
+      "minLength": 1,
+      "title": "Best Next Step",
+      "type": "string"
+    },
+    "why_now": {
+      "minLength": 1,
+      "title": "Why Now",
+      "type": "string"
+    },
+    "success_artifact": {
+      "minLength": 1,
+      "title": "Success Artifact",
+      "type": "string"
+    },
+    "verification_summary": {
+      "minLength": 1,
+      "title": "Verification Summary",
+      "type": "string"
+    },
+    "largest_uncertainty": {
+      "minLength": 1,
+      "title": "Largest Uncertainty",
+      "type": "string"
+    },
+    "opportunities": {
+      "items": {
+        "$ref": "#/$defs/OpportunityCard"
+      },
+      "maxItems": 7,
+      "minItems": 1,
+      "title": "Opportunities",
+      "type": "array"
+    },
+    "sources": {
+      "items": {
+        "$ref": "#/$defs/SourceRecord"
+      },
+      "title": "Sources",
+      "type": "array"
+    },
+    "campaign": {
+      "$ref": "#/$defs/Campaign"
+    },
+    "pilot": {
+      "minLength": 1,
+      "title": "Pilot",
+      "type": "string"
+    },
+    "replay_cards": {
+      "items": {
+        "$ref": "#/$defs/ReplayCard"
+      },
+      "title": "Replay Cards",
+      "type": "array"
+    },
+    "assumptions": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Assumptions",
+      "type": "array"
+    },
+    "limitations": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Limitations",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "query",
+    "modes",
+    "language",
+    "best_next_step",
+    "why_now",
+    "success_artifact",
+    "verification_summary",
+    "largest_uncertainty",
+    "opportunities",
+    "sources",
+    "campaign",
+    "pilot",
+    "replay_cards",
+    "assumptions",
+    "limitations"
+  ],
+  "title": "AgentOutput",
+  "type": "object"
+}

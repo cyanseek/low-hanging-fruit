@@ -1,0 +1,123 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "low-hanging-fruit"
+version = "0.1.0"
+description = "Discover, explain, rank, replay, and verify research opportunities in mathematics and LLM research."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { file = "LICENSE" }
+authors = [{ name = "cyanseek" }]
+keywords = [
+  "ai-research-agent",
+  "ai-for-science",
+  "mathematics",
+  "llm-research",
+  "proof-verification",
+  "scientific-discovery",
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "License :: OSI Approved :: Apache Software License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering",
+]
+dependencies = [
+  "defusedxml>=0.7,<1",
+  "httpx>=0.28,<1",
+  "jinja2>=3.1,<4",
+  "jsonschema>=4.23,<5",
+  "platformdirs>=4.3,<5",
+  "pydantic>=2.10,<3",
+  "rich>=13.9,<15",
+  "sympy>=1.13,<2",
+  "typer>=0.15,<1",
+]
+
+[project.optional-dependencies]
+dev = [
+  "build>=1.2,<2",
+  "mypy>=1.14,<2",
+  "pytest>=8.3,<9",
+  "pytest-cov>=6,<7",
+  "ruff>=0.9,<1",
+  "types-jsonschema>=4.23,<5",
+  "types-defusedxml>=0.7,<1",
+]
+
+[project.scripts]
+lhf = "low_hanging_fruit.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/cyanseek/low-hanging-fruit"
+Repository = "https://github.com/cyanseek/low-hanging-fruit"
+Issues = "https://github.com/cyanseek/low-hanging-fruit/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/low_hanging_fruit"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "/.agents",
+  "/.github",
+  "/fixtures",
+  "/schemas",
+  "/scripts",
+  "/src",
+  "/tests",
+  "/.editorconfig",
+  "/.gitignore",
+  "/AGENTS.md",
+  "/CHANGELOG.md",
+  "/CITATION.cff",
+  "/CLAIM_POLICY.md",
+  "/CONTRIBUTING.md",
+  "/LICENSE",
+  "/Makefile",
+  "/README.md",
+  "/README.zh-CN.md",
+  "/ROADMAP.md",
+  "/SECURITY.md",
+  "/pyproject.toml",
+  "/uv.lock",
+]
+
+[tool.pytest.ini_options]
+addopts = "--strict-config --strict-markers"
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+extend-exclude = ["src/low_hanging_fruit/bundled_skill"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "S", "RUF"]
+ignore = ["E501", "RUF001", "S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["S101", "S603"]
+".agents/skills/**/scripts/*.py" = ["S603"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+pretty = true
+files = ["src"]
+
+[[tool.mypy.overrides]]
+module = ["sympy", "sympy.*"]
+ignore_missing_imports = true
+
+[tool.coverage.run]
+source = ["low_hanging_fruit"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true

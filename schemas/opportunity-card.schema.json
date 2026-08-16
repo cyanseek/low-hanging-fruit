@@ -1,0 +1,329 @@
+{
+  "$defs": {
+    "ScoreBreakdown": {
+      "additionalProperties": false,
+      "properties": {
+        "impact": {
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "title": "Impact",
+          "type": "number"
+        },
+        "ai_fit": {
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "title": "Ai Fit",
+          "type": "number"
+        },
+        "verifiability": {
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "title": "Verifiability",
+          "type": "number"
+        },
+        "timing": {
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "title": "Timing",
+          "type": "number"
+        },
+        "understandability": {
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "title": "Understandability",
+          "type": "number"
+        }
+      },
+      "required": [
+        "impact",
+        "ai_fit",
+        "verifiability",
+        "timing",
+        "understandability"
+      ],
+      "title": "ScoreBreakdown",
+      "type": "object"
+    },
+    "ScoreRationale": {
+      "additionalProperties": false,
+      "properties": {
+        "impact": {
+          "minLength": 1,
+          "title": "Impact",
+          "type": "string"
+        },
+        "ai_fit": {
+          "minLength": 1,
+          "title": "Ai Fit",
+          "type": "string"
+        },
+        "verifiability": {
+          "minLength": 1,
+          "title": "Verifiability",
+          "type": "string"
+        },
+        "timing": {
+          "minLength": 1,
+          "title": "Timing",
+          "type": "string"
+        },
+        "understandability": {
+          "minLength": 1,
+          "title": "Understandability",
+          "type": "string"
+        }
+      },
+      "required": [
+        "impact",
+        "ai_fit",
+        "verifiability",
+        "timing",
+        "understandability"
+      ],
+      "title": "ScoreRationale",
+      "type": "object"
+    },
+    "VerificationStatus": {
+      "enum": [
+        "unverified",
+        "sanity_checked",
+        "mechanically_verified",
+        "independently_reproduced",
+        "statement_matched",
+        "novelty_review_pending",
+        "expert_review_pending",
+        "rejected"
+      ],
+      "title": "VerificationStatus",
+      "type": "string"
+    },
+    "WorkMode": {
+      "enum": [
+        "discover",
+        "inspect",
+        "replay",
+        "expand",
+        "verify"
+      ],
+      "title": "WorkMode",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "minLength": 1,
+      "title": "Id",
+      "type": "string"
+    },
+    "title_en": {
+      "minLength": 1,
+      "title": "Title En",
+      "type": "string"
+    },
+    "title_zh_cn": {
+      "minLength": 1,
+      "title": "Title Zh Cn",
+      "type": "string"
+    },
+    "domain": {
+      "minLength": 1,
+      "title": "Domain",
+      "type": "string"
+    },
+    "modes": {
+      "items": {
+        "$ref": "#/$defs/WorkMode"
+      },
+      "minItems": 1,
+      "title": "Modes",
+      "type": "array"
+    },
+    "summary_en": {
+      "minLength": 1,
+      "title": "Summary En",
+      "type": "string"
+    },
+    "summary_zh_cn": {
+      "minLength": 1,
+      "title": "Summary Zh Cn",
+      "type": "string"
+    },
+    "exact_target": {
+      "minLength": 1,
+      "title": "Exact Target",
+      "type": "string"
+    },
+    "parent_problem_boundary": {
+      "minLength": 1,
+      "title": "Parent Problem Boundary",
+      "type": "string"
+    },
+    "importance": {
+      "minLength": 1,
+      "title": "Importance",
+      "type": "string"
+    },
+    "why_now": {
+      "minLength": 1,
+      "title": "Why Now",
+      "type": "string"
+    },
+    "success_artifact": {
+      "minLength": 1,
+      "title": "Success Artifact",
+      "type": "string"
+    },
+    "ai_fit_reason": {
+      "minLength": 1,
+      "title": "Ai Fit Reason",
+      "type": "string"
+    },
+    "ai_failure_modes": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Ai Failure Modes",
+      "type": "array"
+    },
+    "verification_plan": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Verification Plan",
+      "type": "array"
+    },
+    "discovery_difficulty": {
+      "maximum": 5,
+      "minimum": 1,
+      "title": "Discovery Difficulty",
+      "type": "integer"
+    },
+    "verification_difficulty": {
+      "maximum": 5,
+      "minimum": 1,
+      "title": "Verification Difficulty",
+      "type": "integer"
+    },
+    "background_burden": {
+      "maximum": 5,
+      "minimum": 1,
+      "title": "Background Burden",
+      "type": "integer"
+    },
+    "literature_ambiguity": {
+      "maximum": 5,
+      "minimum": 1,
+      "title": "Literature Ambiguity",
+      "type": "integer"
+    },
+    "competition_pressure": {
+      "maximum": 5,
+      "minimum": 1,
+      "title": "Competition Pressure",
+      "type": "integer"
+    },
+    "impact": {
+      "maximum": 100,
+      "minimum": 0,
+      "title": "Impact",
+      "type": "integer"
+    },
+    "ai_fit": {
+      "maximum": 100,
+      "minimum": 0,
+      "title": "Ai Fit",
+      "type": "integer"
+    },
+    "verifiability": {
+      "maximum": 100,
+      "minimum": 0,
+      "title": "Verifiability",
+      "type": "integer"
+    },
+    "timing": {
+      "maximum": 100,
+      "minimum": 0,
+      "title": "Timing",
+      "type": "integer"
+    },
+    "understandability": {
+      "maximum": 100,
+      "minimum": 0,
+      "title": "Understandability",
+      "type": "integer"
+    },
+    "lhf_rank": {
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Lhf Rank",
+      "type": "number"
+    },
+    "score_breakdown": {
+      "$ref": "#/$defs/ScoreBreakdown"
+    },
+    "score_rationale": {
+      "$ref": "#/$defs/ScoreRationale"
+    },
+    "current_status": {
+      "$ref": "#/$defs/VerificationStatus"
+    },
+    "uncertainties": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Uncertainties",
+      "type": "array"
+    },
+    "source_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Source Ids",
+      "type": "array"
+    },
+    "recommended_next_step": {
+      "minLength": 1,
+      "title": "Recommended Next Step",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "title_en",
+    "title_zh_cn",
+    "domain",
+    "modes",
+    "summary_en",
+    "summary_zh_cn",
+    "exact_target",
+    "parent_problem_boundary",
+    "importance",
+    "why_now",
+    "success_artifact",
+    "ai_fit_reason",
+    "ai_failure_modes",
+    "verification_plan",
+    "discovery_difficulty",
+    "verification_difficulty",
+    "background_burden",
+    "literature_ambiguity",
+    "competition_pressure",
+    "impact",
+    "ai_fit",
+    "verifiability",
+    "timing",
+    "understandability",
+    "lhf_rank",
+    "score_breakdown",
+    "score_rationale",
+    "current_status",
+    "uncertainties",
+    "source_ids",
+    "recommended_next_step"
+  ],
+  "title": "OpportunityCard",
+  "type": "object"
+}

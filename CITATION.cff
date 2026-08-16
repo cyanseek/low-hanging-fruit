@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If Low-Hanging Fruit supports your work, cite the software repository."
+title: "Low-Hanging Fruit: AI Research Opportunity Discovery and Verification"
+type: software
+authors:
+  - name: "cyanseek"
+version: 0.1.0
+date-released: 2026-08-17
+license: Apache-2.0
+repository-code: "https://github.com/cyanseek/low-hanging-fruit"
+url: "https://github.com/cyanseek/low-hanging-fruit"
+keywords:
+  - ai-for-science
+  - mathematics
+  - llm-research
+  - proof-verification
+  - scientific-discovery

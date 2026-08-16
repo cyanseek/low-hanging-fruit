@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="{{ output.language }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Low-Hanging Fruit research report</title>
+  <style>
+    :root { color-scheme: light dark; --accent: #22725d; --muted: #68736f; }
+    body { font: 16px/1.6 system-ui, sans-serif; margin: 0; background: Canvas; color: CanvasText; }
+    main { max-width: 960px; margin: auto; padding: 2rem 1.2rem 5rem; }
+    header { border-bottom: 3px solid var(--accent); margin-bottom: 2rem; }
+    h1, h2, h3 { line-height: 1.2; }
+    .lead { font-size: 1.2rem; }
+    .notice { border-left: 4px solid var(--accent); padding: .8rem 1rem; background: color-mix(in srgb, var(--accent) 10%, Canvas); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+    .card { border: 1px solid color-mix(in srgb, CanvasText 20%, Canvas); border-radius: .7rem; padding: 1rem; }
+    .rank { font-size: 1.35rem; color: var(--accent); font-weight: 700; }
+    .status { font-family: ui-monospace, monospace; }
+    a { color: var(--accent); }
+    dt { font-weight: 700; }
+    dd { margin: 0 0 .7rem; }
+    @media (max-width: 520px) { main { padding: 1rem; } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <p>Low-Hanging Fruit</p>
+    <h1>Research decision report</h1>
+    <p class="lead">{{ output.best_next_step }}</p>
+  </header>
+  <aside class="notice" aria-label="score caveat">
+    LHF Rank is a prioritization heuristic, not a calibrated success probability.
+  </aside>
+  <section>
+    <h2>Decision</h2>
+    <dl>
+      <dt>Why now</dt><dd>{{ output.why_now }}</dd>
+      <dt>Success artifact</dt><dd>{{ output.success_artifact }}</dd>
+      <dt>How to verify</dt><dd>{{ output.verification_summary }}</dd>
+      <dt>Largest uncertainty</dt><dd>{{ output.largest_uncertainty }}</dd>
+    </dl>
+  </section>
+  <section>
+    <h2>Ranked opportunities</h2>
+    <div class="grid">
+    {% for opportunity in opportunities %}
+      <article class="card">
+        <p class="rank">{{ "%.2f"|format(opportunity.lhf_rank) }}/100</p>
+        <h3>{{ opportunity.title_en }}</h3>
+        <p lang="zh-CN">{{ opportunity.title_zh_cn }}</p>
+        <p>{{ opportunity.summary_en }}</p>
+        <p class="status">{{ opportunity.current_status.value }}</p>
+        <p><strong>Next:</strong> {{ opportunity.recommended_next_step }}</p>
+      </article>
+    {% endfor %}
+    </div>
+  </section>
+  <section>
+    <h2>Bounded pilot</h2>
+    <p>{{ output.pilot }}</p>
+  </section>
+  <section>
+    <h2>Verification records</h2>
+    <ul>
+    {% for record in records %}
+      <li><span class="status">{{ record.status.value }}</span> — {{ record.conclusion }}</li>
+    {% endfor %}
+    </ul>
+  </section>
+  <section>
+    <h2>Sources</h2>
+    <ul>
+    {% for source in output.sources %}
+      <li><a href="{{ source.url }}">{{ source.title }}</a> ({{ source.source_type }})</li>
+    {% else %}
+      <li>No external sources; explicitly synthetic/offline.</li>
+    {% endfor %}
+    </ul>
+  </section>
+</main>
+</body>
+</html>
