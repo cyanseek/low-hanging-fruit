@@ -4,6 +4,8 @@
 
 **简体中文** · [English](README.md)
 
+[![CI](https://github.com/cyanseek/low-hanging-fruit/actions/workflows/ci.yml/badge.svg)](https://github.com/cyanseek/low-hanging-fruit/actions/workflows/ci.yml)
+
 多数科研 Agent 从“你已经有一个想法”之后开始。
 
 Low-Hanging Fruit 提前一步，从发现值得做的问题开始。

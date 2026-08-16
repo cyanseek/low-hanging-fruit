@@ -4,6 +4,8 @@
 
 [简体中文](README.zh-CN.md) · **English**
 
+[![CI](https://github.com/cyanseek/low-hanging-fruit/actions/workflows/ci.yml/badge.svg)](https://github.com/cyanseek/low-hanging-fruit/actions/workflows/ci.yml)
+
 Most research agents start after you already have an idea.
 
 Low-Hanging Fruit starts one step earlier.
