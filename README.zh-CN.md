@@ -31,6 +31,7 @@ $low-hanging-fruit 帮我自动找到当前最值得让 AI 攻克、结果能够
 uv sync --all-extras --dev
 uv run lhf demo --output-dir .tmp/demo
 uv run lhf validate .tmp/demo
+uv run lhf eval .tmp/demo
 ```
 
 使用现有 Codex 登录进行一次结构化真实运行：
@@ -50,6 +51,7 @@ report.md                    决策优先的 Markdown 报告
 report.html                  自包含响应式报告
 opportunities.json           排序后的机会卡
 sources.json                 规范化来源账本
+source-snapshots.json        有界独立来源定位审计
 campaign.zh-CN.md            中文研究 Campaign
 campaign.en.md               英文研究 Campaign
 pilot.md                     有界探查及真实结果
@@ -58,6 +60,7 @@ verification-records.json    机器验证账本
 agent-output.json            已校验的 Agent 结构化输出
 codex-last-message.md        Codex 原始最终消息
 codex-stderr.log             已脱敏的桥接诊断日志
+golden-eval.json             确定性验收门槛报告
 run-manifest.json            版本、降级与产物哈希
 ```
 
@@ -68,10 +71,13 @@ run-manifest.json            版本、降级与产物哈希
 
 ```text
 $ lhf demo --output-dir .tmp/demo --json
-{"run_dir":".tmp/demo","valid":true,"sources":3,"report":".tmp/demo/report.md"}
+{"run_dir":".tmp/demo","valid":true,"sources":3,"golden_score":100.0,"report":".tmp/demo/report.md"}
 
 $ lhf validate .tmp/demo --json
 {"valid":true,"errors":[],"run_dir":".tmp/demo"}
+
+$ lhf eval .tmp/demo --json
+{"run_dir":".tmp/demo","profile":"research-decision-package-v1","score":100.0,"passed":true,"hard_gate_failures":[]}
 ```
 
 ## 核心工作流
@@ -111,6 +117,8 @@ lhf demo
 lhf doctor
 lhf install-skill | uninstall-skill | skill-status
 lhf validate <run-dir>
+lhf audit <run-dir>
+lhf eval [run-dir]
 lhf render <run-dir>
 lhf version
 ```
@@ -119,8 +127,9 @@ lhf version
 `--json`。dry run 会写出计划使用的 Prompt、Schema 和安全参数列表，但不会启动 Codex，
 也不会修改用户 Skill 目录。
 
-若 Codex 未安装或未登录，CLI 会给出最短恢复操作且不显示 Python traceback；`demo`、
-`validate` 和 `render` 仍可离线运行。
+`lhf audit` 会安全重抓来源定位并重建证据包；`lhf eval <run-dir>` 对单个运行评分，省略
+目录时会执行五个带标签的离线正/负对照。若 Codex 未安装或未登录，`demo`、`validate`、
+`eval` 和 `render` 仍可离线运行。
 
 ## 范围与边界
 
@@ -151,6 +160,8 @@ HTTP 有超时，子进程使用参数列表并采用 `workspace-write`，绝不
   验证、manifest 与报告。
 - **Codex Bridge：**能力探测后的 `codex exec`、结构化输出、安全沙箱、超时/Ctrl-C 与完整本地
   运行元数据。
+- **Plugin + MCP Bridge：**Skill 负责研究推理，本地 stdio 工具负责安全落盘、来源快照、精确
+  检查、完整性验证与黄金评估，供 Codex/插件界面调用。
 
 公开来源适配器使用 arXiv、OpenAlex、Crossref、Stack Exchange 与 GitHub 官方 API。单个
 来源失败会被记录为降级，不会让整个研究运行中止；测试使用静态 Fixture，不依赖实时网络。

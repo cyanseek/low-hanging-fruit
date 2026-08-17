@@ -59,8 +59,11 @@ Use only: `unverified`, `sanity_checked`, `mechanically_verified`,
 ## Files
 
 When the host asks the Skill to write a run bundle, create `report.md`,
-`report.html`, `opportunities.json`, `sources.json`, `campaign.zh-CN.md`,
+`report.html`, `opportunities.json`, `sources.json`, `source-snapshots.json`,
+`campaign.zh-CN.md`,
 `campaign.en.md`, `pilot.md`, `verification-plan.md`,
 `verification-records.json`, `agent-output.json`, `codex-last-message.md`,
-`codex-stderr.log`, and `run-manifest.json`. The CLI normally renders and hashes
-these from the structured response; do not overwrite host-owned bridge logs.
+`codex-stderr.log`, `golden-eval.json`, and `run-manifest.json`. The CLI or MCP
+host normally produces source snapshots, renders and hashes the package, and
+runs the golden gates from the structured response. Do not overwrite or invent
+host-owned bridge logs, independent audit evidence, or golden results.

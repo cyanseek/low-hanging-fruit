@@ -1,0 +1,11 @@
+interface:
+  display_name: "Low-Hanging Fruit"
+  short_description: "Find and verify research opportunities"
+  default_prompt: "Use $low-hanging-fruit to find, explain, rank, investigate, and verify the strongest research opportunities from my request."
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "low-hanging-fruit"
+      description: "Deterministic source auditing, report finalization, golden evaluation, and run validation"
+policy:
+  allow_implicit_invocation: true

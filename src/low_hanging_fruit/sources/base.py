@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import time
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any, Protocol
@@ -143,11 +144,18 @@ class SourceSearchResult:
 
 
 def search_all(adapters: list[SourceAdapter], query: SourceQuery) -> SourceSearchResult:
+    def search_one(adapter: SourceAdapter) -> tuple[list[SourceRecord], str | None]:
+        try:
+            return adapter.search(query), None
+        except (SourceError, OSError, TypeError, ValueError) as error:
+            return [], f"{adapter.name}: {error}"
+
     records: list[SourceRecord] = []
     degradations: list[str] = []
-    for adapter in adapters:
-        try:
-            records.extend(adapter.search(query))
-        except SourceError as error:
-            degradations.append(f"{adapter.name}: {error}")
+    with ThreadPoolExecutor(max_workers=min(5, max(1, len(adapters)))) as executor:
+        results = executor.map(search_one, adapters)
+        for found, degradation in results:
+            records.extend(found)
+            if degradation:
+                degradations.append(degradation)
     return SourceSearchResult(deduplicate(records), degradations)

@@ -2,9 +2,15 @@
 
 The roadmap is directional and does not describe current capabilities.
 
-## v0.2 candidates
+## Completed in v0.2
 
-- Add versioned source snapshots and richer cross-source entity resolution.
+- Added versioned, bounded source snapshots and per-opportunity evidence records.
+- Added a deterministic golden evaluation suite and conservative claim guard.
+- Added local plugin/MCP entry points for Codex-facing workflows.
+
+## v0.3 candidates
+
+- Add richer cross-source entity resolution.
 - Add optional formal-verification adapters with explicit toolchain provenance.
 - Add a safe reproduction planner that records environments and commands without
   executing untrusted projects.

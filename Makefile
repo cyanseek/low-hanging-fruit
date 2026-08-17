@@ -1,4 +1,4 @@
-.PHONY: setup lint format test demo build clean
+.PHONY: setup lint format test demo golden build clean
 
 setup:
 	uv sync --all-extras --dev
@@ -20,6 +20,10 @@ test:
 demo:
 	uv run lhf demo --output-dir .tmp/demo
 	uv run lhf validate .tmp/demo
+	uv run lhf eval .tmp/demo
+
+golden:
+	uv run lhf eval
 
 build:
 	uv build

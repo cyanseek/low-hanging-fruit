@@ -11,19 +11,25 @@ from pydantic import BaseModel
 
 from low_hanging_fruit.models import (
     AgentOutput,
+    GoldenEvalReport,
+    GoldenSuiteReport,
     OpportunityCard,
     ReproductionRecord,
     RunManifest,
     SourceRecord,
+    SourceSnapshot,
     VerificationRecord,
 )
 
 SCHEMA_MODELS: dict[str, type[BaseModel]] = {
     "agent-output.schema.json": AgentOutput,
+    "golden-eval.schema.json": GoldenEvalReport,
+    "golden-suite.schema.json": GoldenSuiteReport,
     "opportunity-card.schema.json": OpportunityCard,
     "reproduction-record.schema.json": ReproductionRecord,
     "research-run.schema.json": RunManifest,
     "source-record.schema.json": SourceRecord,
+    "source-snapshot.schema.json": SourceSnapshot,
     "verification-record.schema.json": VerificationRecord,
 }
 

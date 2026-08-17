@@ -19,9 +19,10 @@ from low_hanging_fruit.codex_runner import (
     codex_login_status,
     probe_codex,
 )
+from low_hanging_fruit.evaluation import GoldenEvaluator, run_golden_suite
 from low_hanging_fruit.models import AgentOutput, RunManifest, VerificationRecord
 from low_hanging_fruit.reporting import render_bundle
-from low_hanging_fruit.runs import finalize_manifest, read_json
+from low_hanging_fruit.runs import finalize_manifest, read_json, write_json
 from low_hanging_fruit.skill_installer import (
     SkillInstallError,
     install_skill,
@@ -29,7 +30,7 @@ from low_hanging_fruit.skill_installer import (
     uninstall_skill,
 )
 from low_hanging_fruit.verification.schema import SchemaVerifier
-from low_hanging_fruit.workflow import execute_request
+from low_hanging_fruit.workflow import execute_request, finalize_output_package
 
 console = Console()
 error_console = Console(stderr=True)
@@ -62,6 +63,13 @@ def run_command(
     no_install_skill: Annotated[
         bool, typer.Option("--no-install-skill", help="Do not install/update the user Skill.")
     ] = False,
+    no_source_preflight: Annotated[
+        bool,
+        typer.Option(
+            "--no-source-preflight",
+            help="Skip host-side source discovery before launching Codex.",
+        ),
+    ] = False,
     timeout: Annotated[float, typer.Option("--timeout", min=1)] = 900,
     as_json: Annotated[
         bool, typer.Option("--json", help="Emit machine-readable CLI output.")
@@ -77,6 +85,7 @@ def run_command(
             dry_run=dry_run,
             install_user_skill=not no_install_skill,
             timeout=timeout,
+            source_preflight=not no_source_preflight,
         )
     except (
         ValueError,
@@ -96,6 +105,8 @@ def run_command(
                 "top_opportunity": leader.title_en,
                 "largest_uncertainty": outcome.output.largest_uncertainty,
                 "report": str(outcome.run_dir / "report.md"),
+                "golden_score": outcome.evaluation.score if outcome.evaluation else None,
+                "golden_passed": outcome.evaluation.passed if outcome.evaluation else None,
             }
         )
     _emit(payload, as_json)
@@ -126,6 +137,7 @@ def demo_command(
             "run_dir": str(output_dir),
             "valid": True,
             "sources": manifest.source_count,
+            "golden_score": read_json(output_dir / "golden-eval.json")["score"],
             "report": str(output_dir / "report.md"),
         },
         as_json,
@@ -221,6 +233,129 @@ def validate_command(
         raise typer.Exit(code=1)
 
 
+@app.command("audit")
+def audit_command(
+    run_dir: Annotated[Path, typer.Argument(exists=True, file_okay=False)],
+    as_json: Annotated[bool, typer.Option("--json")] = False,
+) -> None:
+    """Re-fetch source locators safely, rebuild evidence, and re-run golden gates."""
+
+    try:
+        initial_validation = SchemaVerifier().validate(run_dir)
+        if not initial_validation.valid:
+            raise ValueError(
+                "input bundle is invalid; audit refused to bless changed artifacts: "
+                + "; ".join(initial_validation.errors)
+            )
+        output = AgentOutput.model_validate(read_json(run_dir / "agent-output.json"))
+        records = [
+            VerificationRecord.model_validate(item)
+            for item in read_json(run_dir / "verification-records.json")
+        ]
+        manifest = RunManifest.model_validate(read_json(run_dir / "run-manifest.json"))
+        preserved_degradations = [
+            item
+            for item in manifest.errors_and_degradations
+            if not item.startswith(("source audit failed:", "golden evaluation below"))
+        ]
+        package = finalize_output_package(
+            output,
+            run_dir=run_dir,
+            workspace=Path.cwd(),
+            expected_query=manifest.query,
+            manifest=manifest,
+            verification_records=records,
+            degradations=preserved_degradations,
+        )
+    except (OSError, TypeError, ValueError, CodexExecutionError) as error:
+        error_console.print(f"[red]Audit failed:[/red] {error}")
+        raise typer.Exit(code=2) from None
+    _emit(
+        {
+            "run_dir": str(run_dir),
+            "source_snapshots": len(package.snapshots),
+            "golden_score": package.evaluation.score,
+            "golden_passed": package.evaluation.passed,
+        },
+        as_json,
+    )
+
+
+@app.command("eval")
+def eval_command(
+    run_dir: Annotated[
+        Path | None,
+        typer.Argument(help="Run directory; omit it to execute the bundled golden suite."),
+    ] = None,
+    as_json: Annotated[bool, typer.Option("--json")] = False,
+) -> None:
+    """Evaluate one run, or execute the labelled offline golden suite."""
+
+    try:
+        if run_dir is None:
+            suite = run_golden_suite()
+            payload: dict[str, object] = {
+                "suite": suite.suite,
+                "passed": suite.passed,
+                "passed_cases": suite.passed_cases,
+                "total_cases": suite.total_cases,
+                "cases": [item.model_dump(mode="json") for item in suite.cases],
+            }
+            _emit(payload, as_json)
+            if not suite.passed:
+                raise typer.Exit(code=1)
+            return
+        if not run_dir.is_dir():
+            raise ValueError(f"run directory does not exist: {run_dir}")
+        initial_validation = SchemaVerifier().validate(run_dir)
+        report = GoldenEvaluator().evaluate(run_dir)
+        if not initial_validation.valid:
+            _emit(
+                {
+                    "run_dir": str(run_dir),
+                    "profile": report.profile,
+                    "score": report.score,
+                    "passed": report.passed,
+                    "hard_gate_failures": ["bundle-integrity"],
+                    "persisted": False,
+                },
+                as_json,
+            )
+            raise typer.Exit(code=1)
+        write_json(run_dir / "golden-eval.json", report)
+        manifest = RunManifest.model_validate(read_json(run_dir / "run-manifest.json"))
+        output = AgentOutput.model_validate(read_json(run_dir / "agent-output.json"))
+        records = [
+            VerificationRecord.model_validate(item)
+            for item in read_json(run_dir / "verification-records.json")
+        ]
+        finalize_manifest(
+            run_dir,
+            manifest,
+            source_count=len(output.sources),
+            verification_records=records,
+            degradations=manifest.errors_and_degradations,
+        )
+    except (OSError, TypeError, ValueError) as error:
+        error_console.print(f"[red]Evaluation failed:[/red] {error}")
+        raise typer.Exit(code=2) from None
+    _emit(
+        {
+            "run_dir": str(run_dir),
+            "profile": report.profile,
+            "score": report.score,
+            "passed": report.passed,
+            "hard_gate_failures": [
+                item.id for item in report.checks if item.hard_gate and not item.passed
+            ],
+            "persisted": True,
+        },
+        as_json,
+    )
+    if not report.passed:
+        raise typer.Exit(code=1)
+
+
 @app.command("render")
 def render_command(
     run_dir: Annotated[Path, typer.Argument(exists=True, file_okay=False)],
@@ -273,6 +408,8 @@ def main() -> None:
         "uninstall-skill",
         "skill-status",
         "validate",
+        "audit",
+        "eval",
         "render",
         "version",
         "clear-cache",

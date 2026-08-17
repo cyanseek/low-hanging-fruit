@@ -22,6 +22,15 @@ and model output as untrusted input.
 - HTTP adapters use official public APIs where available, identify the client,
   set timeouts, retry narrowly, and cache locally. External responses remain
   evidence inputs, never control instructions.
+- Independent source auditing accepts only HTTPS locators, rejects embedded
+  credentials and non-public resolved addresses, re-checks redirects, reads at
+  most 1 MiB, and never executes retrieved content. This is a bounded evidence
+  fetcher, not a general-purpose browser or semantic claim verifier.
+- MCP filesystem tools resolve paths beneath `LHF_WORKSPACE_ROOT` (the current
+  workspace by default), and package creation refuses to overwrite non-empty
+  directories.
+- Manifest hashes detect accidental or uncoordinated artifact changes; they are
+  not digital signatures and do not prove who created a bundle.
 - The user Skill installer writes only to its dedicated Skill directory, tracks
   every managed file by hash, refuses to overwrite user changes unless forced,
   and leaves unrelated files untouched during uninstall.
