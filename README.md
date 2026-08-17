@@ -33,6 +33,7 @@ Or install the local CLI and create a fully offline report bundle:
 uv sync --all-extras --dev
 uv run lhf demo --output-dir .tmp/demo
 uv run lhf validate .tmp/demo
+uv run lhf eval .tmp/demo
 ```
 
 For a live, structured Codex run using your existing Codex login:
@@ -52,6 +53,7 @@ report.md                    decision-first Markdown report
 report.html                  self-contained responsive report
 opportunities.json           ranked opportunity cards
 sources.json                 normalized source ledger
+source-snapshots.json        bounded independent locator audit
 campaign.zh-CN.md            Chinese research campaign
 campaign.en.md               English research campaign
 pilot.md                     bounded probe and real outcome
@@ -60,6 +62,7 @@ verification-records.json    machine-verification ledger
 agent-output.json            validated structured agent response
 codex-last-message.md        raw final Codex message
 codex-stderr.log             redacted bridge diagnostics
+golden-eval.json             deterministic acceptance-gate report
 run-manifest.json            versions, degradations, and artifact hashes
 ```
 
@@ -72,10 +75,13 @@ research.
 
 ```text
 $ lhf demo --output-dir .tmp/demo --json
-{"run_dir":".tmp/demo","valid":true,"sources":3,"report":".tmp/demo/report.md"}
+{"run_dir":".tmp/demo","valid":true,"sources":3,"golden_score":100.0,"report":".tmp/demo/report.md"}
 
 $ lhf validate .tmp/demo --json
 {"valid":true,"errors":[],"run_dir":".tmp/demo"}
+
+$ lhf eval .tmp/demo --json
+{"run_dir":".tmp/demo","profile":"research-decision-package-v1","score":100.0,"passed":true,"hard_gate_failures":[]}
 ```
 
 ## Core workflow
@@ -119,6 +125,8 @@ lhf demo
 lhf doctor
 lhf install-skill | uninstall-skill | skill-status
 lhf validate <run-dir>
+lhf audit <run-dir>
+lhf eval [run-dir]
 lhf render <run-dir>
 lhf version
 ```
@@ -128,9 +136,10 @@ Useful options include `--output-dir`, `--dry-run`, `--no-install-skill`,
 argument-list command but does not launch Codex or modify the user Skill
 directory.
 
-If Codex is absent or logged out, the CLI reports the shortest recovery action
-without a Python traceback. `demo`, `validate`, and `render` remain available
-offline.
+`lhf audit` safely re-fetches source locators and rebuilds the evidence package.
+`lhf eval <run-dir>` scores one bundle; `lhf eval` runs five labelled offline
+positive and negative controls. If Codex is absent or logged out, `demo`,
+`validate`, `eval`, and `render` remain available offline.
 
 ## Scope and boundaries
 
@@ -167,6 +176,9 @@ timeouts, and subprocesses use argument lists with `workspace-write` rather than
   scoring, source normalization/cache, verification, manifests, and reporting.
 - **Codex bridge:** capability-probed `codex exec`, structured output, safe
   sandboxing, timeout/Ctrl-C handling, and complete local run metadata.
+- **Plugin + MCP bridge:** the Skill performs research reasoning while local
+  stdio tools own safe finalization, source snapshots, exact checks, validation,
+  and golden evaluation for Codex/plugin surfaces.
 
 Public source adapters target official arXiv, OpenAlex, Crossref, Stack Exchange,
 and GitHub APIs. One source failure is recorded as a degradation instead of

@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "low-hanging-fruit": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--locked",
+        "--extra",
+        "mcp",
+        "lhf-mcp"
+      ],
+      "cwd": ".",
+      "env_vars": [
+        "LHF_WORKSPACE_ROOT"
+      ],
+      "tool_timeout_sec": 900
+    }
+  }
+}

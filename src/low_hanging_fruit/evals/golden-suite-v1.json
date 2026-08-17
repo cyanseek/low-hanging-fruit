@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0.0",
+  "description": "Labelled offline controls for package integrity, verifier rejection, source safety, and claim hygiene.",
+  "cases": [
+    {
+      "id": "complete-offline-package",
+      "scenario": "offline_package_passes",
+      "expected": "The complete synthetic decision package passes the golden profile."
+    },
+    {
+      "id": "tampered-artifact",
+      "scenario": "tampered_bundle_rejected",
+      "expected": "A changed hashed artifact is rejected."
+    },
+    {
+      "id": "damaged-exact-certificate",
+      "scenario": "damaged_certificate_rejected",
+      "expected": "A deliberately wrong exact integer certificate is rejected."
+    },
+    {
+      "id": "unsafe-local-source",
+      "scenario": "unsafe_source_rejected",
+      "expected": "A local file source locator is rejected without reading it."
+    },
+    {
+      "id": "unbacked-strong-claim",
+      "scenario": "unbacked_claim_downgraded",
+      "expected": "Strong model statuses without independent records are downgraded."
+    }
+  ]
+}

@@ -6,6 +6,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from low_hanging_fruit.assessment.scoring import rescore_opportunity
+from low_hanging_fruit.evaluation import GoldenEvaluator
 from low_hanging_fruit.models import (
     AgentOutput,
     Assessment,
@@ -33,6 +34,7 @@ from low_hanging_fruit.runs import (
     write_json,
 )
 from low_hanging_fruit.sources.base import content_hash
+from low_hanging_fruit.verification.evidence import SourceAuditor, evidence_records
 from low_hanging_fruit.verification.exact_math import ExactMathVerifier
 
 DEMO_QUERY = "Synthetic offline tour of mathematics, replay, and LLM opportunities"
@@ -237,6 +239,9 @@ def build_demo(run_dir: Path, workspace: Path) -> RunManifest:
             ),
         ),
     ]
+    snapshots = SourceAuditor().audit(sources)
+    records.extend(evidence_records(output, snapshots))
+    write_json(run_dir / "source-snapshots.json", snapshots)
     render_bundle(output, records, run_dir)
     (run_dir / "codex-last-message.md").write_text(
         "Offline demo: Codex was not invoked.\n", encoding="utf-8"
@@ -254,6 +259,14 @@ def build_demo(run_dir: Path, workspace: Path) -> RunManifest:
         workspace=workspace,
         command_arguments=["lhf", "demo"],
     )
+    manifest = finalize_manifest(
+        run_dir,
+        manifest,
+        source_count=len(sources),
+        verification_records=records,
+        degradations=["Offline synthetic demo: no live source or Codex call was attempted."],
+    )
+    write_json(run_dir / "golden-eval.json", GoldenEvaluator().evaluate(run_dir))
     return finalize_manifest(
         run_dir,
         manifest,

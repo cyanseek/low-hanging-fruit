@@ -1,0 +1,39 @@
+{
+  "name": "low-hanging-fruit",
+  "version": "0.2.0",
+  "description": "Discover and package checkable research opportunities with independent source audits and deterministic golden gates.",
+  "author": {
+    "name": "cyanseek",
+    "url": "https://github.com/cyanseek"
+  },
+  "homepage": "https://github.com/cyanseek/low-hanging-fruit",
+  "repository": "https://github.com/cyanseek/low-hanging-fruit",
+  "license": "Apache-2.0",
+  "keywords": [
+    "ai-for-science",
+    "research",
+    "verification",
+    "golden-eval"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Low-Hanging Fruit",
+    "shortDescription": "Find and verify checkable research opportunities.",
+    "longDescription": "Build auditable mathematics and LLM research decision packages with stable schemas, safe source snapshots, reproducible reports, and deterministic acceptance gates.",
+    "developerName": "cyanseek",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Research",
+      "Verification",
+      "Structured Output"
+    ],
+    "websiteURL": "https://github.com/cyanseek/low-hanging-fruit",
+    "defaultPrompt": [
+      "Find a checkable research opportunity and build its validation package.",
+      "Audit this research run against the golden standard.",
+      "Create the offline demo and explain any failed gate."
+    ],
+    "brandColor": "#D97706"
+  }
+}
