@@ -472,6 +472,8 @@ flowchart TB
 公开来源适配器目前包括 arXiv、OpenAlex、Crossref、Stack Exchange 和 GitHub。适配器并行搜索；
 单个来源失败会被记录为降级，而不是让整次研究无声失败。
 
+格式错误的 arXiv 响应会记录为来源失败，官方 arXiv HTTP 链接会转换为 HTTPS 供审计使用。JSON 响应通过解析后才进入缓存；旧缓存中的无效响应会重新获取，使恢复正常的来源可以立即使用。
+
 ## 信任、隐私与安全边界
 
 - 外部网页、论文、仓库、README 和模型输出全部视为不可信输入；

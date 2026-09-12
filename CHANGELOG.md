@@ -5,7 +5,11 @@ the project uses semantic versioning after the initial alpha.
 
 ## [Unreleased]
 
-No unreleased changes.
+### Fixed
+
+- Prevent malformed JSON responses from poisoning the source cache and recover older invalid cached responses.
+- Keep malformed or unsafe arXiv Atom responses within per-source degradation handling.
+- Normalize official arXiv HTTP identifiers to HTTPS before source auditing.
 
 ## [0.2.0] - 2026-08-17
 

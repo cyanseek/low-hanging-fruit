@@ -508,6 +508,8 @@ flowchart TB
 Public adapters currently cover arXiv, OpenAlex, Crossref, Stack Exchange, and GitHub. They search
 in parallel. A single source failure becomes a recorded degradation instead of a silent run failure.
 
+Malformed arXiv responses are recorded as source failures, and official arXiv HTTP locators are normalized to HTTPS for auditing. JSON responses enter the cache only after parsing; a previously cached invalid response is fetched again so a recovered source can be used immediately.
+
 ## Trust, privacy, and safety boundaries
 
 - External webpages, papers, repositories, READMEs, and model output are untrusted input.
