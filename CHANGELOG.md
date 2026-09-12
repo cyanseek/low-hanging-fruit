@@ -5,7 +5,30 @@ the project uses semantic versioning after the initial alpha.
 
 ## [Unreleased]
 
-No unreleased changes.
+### Fixed
+
+- Prevent malformed JSON responses from poisoning the source cache and recover older invalid cached responses.
+- Keep malformed or unsafe arXiv Atom responses within per-source degradation handling.
+- Normalize official arXiv HTTP identifiers to HTTPS before source auditing.
+
+## [0.2.0] - 2026-08-17
+
+### Added
+
+- Independent bounded HTTPS source snapshots with public-address and redirect
+  checks, locator matching, content hashes, and explicit fixture handling.
+- A deterministic 100-point golden evaluator plus five labelled offline
+  positive and negative controls, exposed through `lhf eval`.
+- `lhf audit` for evidence re-fetching and conservative claim-state rebuilding.
+- A Codex plugin manifest and local MCP server for prompt preparation,
+  finalization, validation, audit, evaluation, demo creation, and exact checks.
+
+### Changed
+
+- Live runs now perform parallel host-side source preflight and pass an
+  explicitly untrusted candidate ledger into the research prompt.
+- Strong verification states without an independent matching record are
+  downgraded before reporting.
 
 ## [0.1.0] - 2026-08-17
 

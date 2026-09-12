@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "low-hanging-fruit"
-version = "0.1.0"
+version = "0.2.0"
 description = "Discover, explain, rank, replay, and verify research opportunities in mathematics and LLM research."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -41,6 +41,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+mcp = [
+  "mcp>=2,<3",
+]
 dev = [
   "build>=1.2,<2",
   "mypy>=1.14,<2",
@@ -53,6 +56,7 @@ dev = [
 
 [project.scripts]
 lhf = "low_hanging_fruit.cli:main"
+lhf-mcp = "low_hanging_fruit.mcp_server:main"
 
 [project.urls]
 Homepage = "https://github.com/cyanseek/low-hanging-fruit"
@@ -65,10 +69,13 @@ packages = ["src/low_hanging_fruit"]
 [tool.hatch.build.targets.sdist]
 include = [
   "/.agents",
+  "/.codex-plugin",
   "/.github",
+  "/.mcp.json",
   "/fixtures",
   "/schemas",
   "/scripts",
+  "/skills",
   "/src",
   "/tests",
   "/.editorconfig",
@@ -104,6 +111,7 @@ ignore = ["E501", "RUF001", "S101"]
 [tool.ruff.lint.per-file-ignores]
 "tests/**/*.py" = ["S101", "S603"]
 ".agents/skills/**/scripts/*.py" = ["S603"]
+"skills/**/scripts/*.py" = ["S603"]
 
 [tool.mypy]
 python_version = "3.11"

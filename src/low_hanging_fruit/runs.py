@@ -23,6 +23,7 @@ RUN_ARTIFACTS = (
     "report.html",
     "opportunities.json",
     "sources.json",
+    "source-snapshots.json",
     "campaign.zh-CN.md",
     "campaign.en.md",
     "pilot.md",

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import httpx
@@ -84,3 +85,68 @@ def test_http_errors_are_normalized(tmp_path: Path) -> None:
     )
     with pytest.raises(SourceError, match="request failed"):
         requester.get_json("fixture", "https://example.invalid", params={})
+
+
+def test_invalid_json_is_not_cached_and_next_request_can_recover(tmp_path: Path) -> None:
+    replies = iter(["<html>temporarily unavailable</html>", '{"ok": true}'])
+    calls = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append(request)
+        return httpx.Response(200, text=next(replies))
+
+    requester = HTTPRequester(
+        client=httpx.Client(transport=httpx.MockTransport(handler)),
+        cache=FileCache(tmp_path / "cache"),
+        retries=0,
+    )
+    with pytest.raises(SourceError, match="invalid JSON"):
+        requester.get_json("fixture", "https://example.invalid", params={})
+    assert requester.get_json("fixture", "https://example.invalid", params={}) == {"ok": True}
+    assert requester.get_json("fixture", "https://example.invalid", params={}) == {"ok": True}
+    assert len(calls) == 2
+
+
+def test_legacy_invalid_json_cache_is_revalidated(tmp_path: Path) -> None:
+    cache = FileCache(tmp_path / "cache")
+    cache.put("fixture", json.dumps(["https://example.invalid", {}], sort_keys=True), "not JSON")
+    requester = HTTPRequester(
+        client=httpx.Client(
+            transport=httpx.MockTransport(lambda _: httpx.Response(200, json={"fresh": True}))
+        ),
+        cache=cache,
+        retries=0,
+    )
+    assert requester.get_json("fixture", "https://example.invalid", params={}) == {"fresh": True}
+
+
+def test_malformed_atom_degrades_without_aborting_other_sources(tmp_path: Path) -> None:
+    requester = HTTPRequester(
+        client=httpx.Client(
+            transport=httpx.MockTransport(lambda _: httpx.Response(200, text="<feed>"))
+        ),
+        cache=FileCache(tmp_path / "cache"),
+        retries=0,
+    )
+    result = search_all([ArxivSource(requester)], SourceQuery("fixture"))
+    assert result.records == []
+    assert result.degradations == ["arxiv: arxiv returned invalid or unsafe Atom XML"]
+
+
+def test_arxiv_legacy_http_locator_is_normalized_to_https(
+    project_root: Path, tmp_path: Path
+) -> None:
+    xml = (
+        (project_root / "fixtures/source-responses/arxiv.xml")
+        .read_text()
+        .replace("https://arxiv.org/abs/", "http://arxiv.org/abs/")
+    )
+    requester = HTTPRequester(
+        client=httpx.Client(transport=httpx.MockTransport(lambda _: httpx.Response(200, text=xml))),
+        cache=FileCache(tmp_path / "cache"),
+        retries=0,
+    )
+    assert (
+        ArxivSource(requester).search(SourceQuery("fixture"))[0].url
+        == "https://arxiv.org/abs/2601.00001v1"
+    )

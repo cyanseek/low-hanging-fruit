@@ -3,12 +3,16 @@
 from __future__ import annotations
 
 from typing import ClassVar
+from urllib.parse import urlsplit, urlunsplit
+from xml.etree.ElementTree import ParseError
 
 from defusedxml import ElementTree as ET
+from defusedxml.common import DefusedXmlException
 
 from low_hanging_fruit.models import SourceMetadata, SourceRecord
 from low_hanging_fruit.sources.base import (
     HTTPRequester,
+    SourceError,
     SourceQuery,
     content_hash,
     now,
@@ -31,10 +35,18 @@ class ArxivSource:
             self.endpoint,
             params={"search_query": f"all:{query.text}", "start": 0, "max_results": query.limit},
         )
-        root = ET.fromstring(text)
+        try:
+            root = ET.fromstring(text)
+        except (ParseError, DefusedXmlException) as error:
+            raise SourceError("arxiv returned invalid or unsafe Atom XML") from error
         records: list[SourceRecord] = []
         for entry in root.findall("atom:entry", self.namespace):
             url = (entry.findtext("atom:id", default="", namespaces=self.namespace)).strip()
+            parsed = urlsplit(url)
+            if parsed.scheme == "http" and parsed.netloc in {"arxiv.org", "export.arxiv.org"}:
+                url = urlunsplit(
+                    ("https", parsed.netloc, parsed.path, parsed.query, parsed.fragment)
+                )
             identifier = url.rsplit("/", 1)[-1]
             title = " ".join(
                 entry.findtext("atom:title", default="", namespaces=self.namespace).split()

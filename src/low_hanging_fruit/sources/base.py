@@ -5,6 +5,8 @@ from __future__ import annotations
 import hashlib
 import json
 import time
+from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any, Protocol
@@ -62,16 +64,25 @@ class HTTPRequester:
         *,
         params: dict[str, Any],
         headers: dict[str, str] | None = None,
+        validate: Callable[[str], object] | None = None,
     ) -> str:
         cache_key = json.dumps([url, params], sort_keys=True, default=str)
         cached = self.cache.get(namespace, cache_key)
         if isinstance(cached, str):
-            return cached
+            try:
+                if validate is not None:
+                    validate(cached)
+            except ValueError:
+                pass  # Retry a response cached by an older, less strict requester.
+            else:
+                return cached
         last_error: Exception | None = None
         for attempt in range(self.retries + 1):
             try:
                 response = self.client.get(url, params=params, headers=headers)
                 response.raise_for_status()
+                if validate is not None:
+                    validate(response.text)
                 self.cache.put(namespace, cache_key, response.text)
                 return response.text
             except (httpx.HTTPError, OSError) as error:
@@ -90,8 +101,10 @@ class HTTPRequester:
         params: dict[str, Any],
         headers: dict[str, str] | None = None,
     ) -> Any:
-        text = self.get_text(namespace, url, params=params, headers=headers)
         try:
+            text = self.get_text(
+                namespace, url, params=params, headers=headers, validate=json.loads
+            )
             return json.loads(text)
         except json.JSONDecodeError as error:
             raise SourceError(f"{namespace} returned invalid JSON") from error
@@ -143,11 +156,18 @@ class SourceSearchResult:
 
 
 def search_all(adapters: list[SourceAdapter], query: SourceQuery) -> SourceSearchResult:
+    def search_one(adapter: SourceAdapter) -> tuple[list[SourceRecord], str | None]:
+        try:
+            return adapter.search(query), None
+        except (SourceError, OSError, TypeError, ValueError) as error:
+            return [], f"{adapter.name}: {error}"
+
     records: list[SourceRecord] = []
     degradations: list[str] = []
-    for adapter in adapters:
-        try:
-            records.extend(adapter.search(query))
-        except SourceError as error:
-            degradations.append(f"{adapter.name}: {error}")
+    with ThreadPoolExecutor(max_workers=min(5, max(1, len(adapters)))) as executor:
+        results = executor.map(search_one, adapters)
+        for found, degradation in results:
+            records.extend(found)
+            if degradation:
+                degradations.append(degradation)
     return SourceSearchResult(deduplicate(records), degradations)

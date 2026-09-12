@@ -10,7 +10,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / ".agents" / "skills" / "low-hanging-fruit"
-TARGET = ROOT / "src" / "low_hanging_fruit" / "bundled_skill"
+TARGETS = (
+    ROOT / "src" / "low_hanging_fruit" / "bundled_skill",
+    ROOT / "skills" / "low-hanging-fruit",
+)
 
 
 def relative_files(root: Path) -> set[Path]:
@@ -19,10 +22,13 @@ def relative_files(root: Path) -> set[Path]:
 
 def is_synced() -> bool:
     source_files = relative_files(SOURCE)
-    target_files = relative_files(TARGET) if TARGET.exists() else set()
-    return source_files == target_files and all(
-        filecmp.cmp(SOURCE / relative, TARGET / relative, shallow=False)
-        for relative in source_files
+    return all(
+        source_files == (relative_files(target) if target.exists() else set())
+        and all(
+            filecmp.cmp(SOURCE / relative, target / relative, shallow=False)
+            for relative in source_files
+        )
+        for target in TARGETS
     )
 
 
@@ -36,10 +42,11 @@ def main() -> int:
             return 1
         print("bundled Skill is synchronized")
         return 0
-    if TARGET.exists():
-        shutil.rmtree(TARGET)
-    shutil.copytree(SOURCE, TARGET)
-    print(f"synchronized {len(relative_files(SOURCE))} Skill files")
+    for target in TARGETS:
+        if target.exists():
+            shutil.rmtree(target)
+        shutil.copytree(SOURCE, target)
+    print(f"synchronized {len(relative_files(SOURCE))} Skill files to {len(TARGETS)} targets")
     return 0
 
 

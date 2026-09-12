@@ -12,7 +12,8 @@ and useful to non-specialists.
   `low_hanging_fruit`, the CLI is `lhf`, and the Skill is `low-hanging-fruit`.
 - Do not use the rejected legacy product name outside a migration regression
   test or an explicitly labelled migration note.
-- `.agents/skills/low-hanging-fruit/` is the canonical Skill source. Run
+- `.agents/skills/low-hanging-fruit/` is the canonical Skill source. The sync
+  script updates both package data and the plugin `skills/` copy. Run
   `uv run python scripts/sync_skill.py --check` before finishing Skill changes.
 - Keep English and Chinese user-facing promises, commands, safety boundaries,
   prompts, output contracts, and Campaign output in sync.
@@ -38,6 +39,8 @@ uv run mypy src
 uv run pytest -q
 uv run lhf demo --output-dir .tmp/demo
 uv run lhf validate .tmp/demo
+uv run lhf eval .tmp/demo
+uv run lhf eval
 uv build
 ```
 

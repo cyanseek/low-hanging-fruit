@@ -1,4 +1,4 @@
-"""End-to-end live and dry-run orchestration."""
+"""End-to-end live, bridge, and deterministic package orchestration."""
 
 from __future__ import annotations
 
@@ -17,10 +17,14 @@ from low_hanging_fruit.codex_runner import (
     run_codex,
     write_plan,
 )
+from low_hanging_fruit.evaluation import GoldenEvaluator
 from low_hanging_fruit.models import (
     AgentOutput,
     Assessment,
     ExecutionStatus,
+    GoldenEvalReport,
+    RunManifest,
+    SourceSnapshot,
     VerificationRecord,
     VerificationStatus,
 )
@@ -36,7 +40,20 @@ from low_hanging_fruit.runs import (
     write_json,
 )
 from low_hanging_fruit.skill_installer import install_skill
+from low_hanging_fruit.sources import default_adapters
+from low_hanging_fruit.sources.base import SourceQuery, search_all
+from low_hanging_fruit.verification.claims import normalize_unbacked_claims
+from low_hanging_fruit.verification.evidence import SourceAuditor, evidence_records
 from low_hanging_fruit.verification.schema import SchemaVerifier
+
+
+@dataclass(frozen=True, slots=True)
+class FinalizedPackage:
+    output: AgentOutput
+    records: list[VerificationRecord]
+    snapshots: list[SourceSnapshot]
+    manifest: RunManifest
+    evaluation: GoldenEvalReport
 
 
 @dataclass(frozen=True, slots=True)
@@ -44,6 +61,7 @@ class RunOutcome:
     run_dir: Path
     dry_run: bool
     output: AgentOutput | None
+    evaluation: GoldenEvalReport | None = None
 
 
 def execute_request(
@@ -54,6 +72,8 @@ def execute_request(
     dry_run: bool = False,
     install_user_skill: bool = True,
     timeout: float = 900,
+    source_preflight: bool = True,
+    source_auditor: SourceAuditor | None = None,
 ) -> RunOutcome:
     if not request.strip():
         raise ValueError("research request cannot be empty")
@@ -66,9 +86,36 @@ def execute_request(
         json.dumps(AgentOutput.model_json_schema(), ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
-    prompt = build_prompt(request, str(run_dir.resolve()), language, modes)
-    (run_dir / "codex-prompt.md").write_text(prompt, encoding="utf-8")
     capabilities = probe_codex(required=not dry_run)
+    candidates = []
+    degradations: list[str] = []
+    if not dry_run:
+        if install_user_skill:
+            install_skill()
+        if codex_login_status(capabilities) is False:
+            raise CodexUnavailableError(
+                "Codex CLI is installed but not logged in. Run `codex login`, then retry. "
+                "Offline commands such as `lhf demo` still work."
+            )
+        if source_preflight:
+            try:
+                search = search_all(default_adapters(), SourceQuery(request, limit=2))
+                candidates = search.records
+                degradations.extend(search.degradations)
+            except (OSError, TypeError, ValueError) as error:
+                degradations.append(f"source preflight failed safely: {error}")
+        else:
+            degradations.append("source preflight disabled by caller")
+
+    prompt = build_prompt(
+        request,
+        str(run_dir.resolve()),
+        language,
+        modes,
+        candidates,
+        degradations,
+    )
+    (run_dir / "codex-prompt.md").write_text(prompt, encoding="utf-8")
     plan = build_plan(
         prompt=prompt,
         workspace=workspace,
@@ -102,13 +149,7 @@ def execute_request(
             ],
         )
         return RunOutcome(run_dir, True, None)
-    if install_user_skill:
-        install_skill()
-    if codex_login_status(capabilities) is False:
-        raise CodexUnavailableError(
-            "Codex CLI is installed but not logged in. Run `codex login`, then retry. "
-            "Offline commands such as `lhf demo` still work."
-        )
+
     write_plan(run_dir, plan, launched=True)
     result = run_codex(plan, prompt=prompt, workspace=workspace, run_dir=run_dir, timeout=timeout)
     if result.returncode != 0:
@@ -120,70 +161,119 @@ def execute_request(
             manifest,
             source_count=0,
             verification_records=[],
-            degradations=[degradation],
+            degradations=[*degradations, degradation],
         )
         raise CodexExecutionError(f"{degradation} Inspect {run_dir / 'codex-stderr.log'}")
+
     output = AgentOutput.model_validate(parse_structured_output(result.last_message))
+    package = finalize_output_package(
+        output,
+        run_dir=run_dir,
+        workspace=workspace,
+        expected_query=request,
+        manifest=manifest,
+        degradations=degradations,
+        source_auditor=source_auditor,
+    )
+    return RunOutcome(run_dir, False, package.output, package.evaluation)
+
+
+def finalize_output_package(
+    output: AgentOutput,
+    *,
+    run_dir: Path,
+    workspace: Path,
+    expected_query: str | None = None,
+    manifest: RunManifest | None = None,
+    verification_records: list[VerificationRecord] | None = None,
+    degradations: list[str] | None = None,
+    source_auditor: SourceAuditor | None = None,
+) -> FinalizedPackage:
+    """Apply deterministic rescoring, evidence audit, rendering, hashing, and eval gates."""
+
+    run_dir.mkdir(parents=True, exist_ok=True)
+    records = [
+        record
+        for record in (verification_records or [])
+        if record.verifier != SourceAuditor.name and record.id != "verify-agent-output-schema"
+    ]
     rescored = [rescore_opportunity(opportunity) for opportunity in output.opportunities]
-    output = _normalize_unbacked_claims(output.model_copy(update={"opportunities": rescored}))
-    record = _structured_output_record(output, request)
-    records = [record]
+    output = normalize_unbacked_claims(
+        output.model_copy(update={"opportunities": rescored}), records
+    )
+    records.append(_structured_output_record(output, expected_query or output.query))
+    snapshots = (source_auditor or SourceAuditor()).audit(output.sources)
+    records.extend(evidence_records(output, snapshots))
+    write_json(run_dir / "source-snapshots.json", snapshots)
+    _ensure_host_artifacts(run_dir)
     render_bundle(output, records, run_dir)
-    finalize_manifest(
+    active_manifest = manifest or initial_manifest(
+        query=output.query,
+        modes=output.modes,
+        language=output.language,
+        workspace=workspace,
+        command_arguments=["mcp", "finalize-research-package"],
+    )
+    audit_degradations = [
+        f"source audit failed: {snapshot.source_id}: {'; '.join(snapshot.errors)}"
+        for snapshot in snapshots
+        if snapshot.execution_status is ExecutionStatus.FAILED
+    ]
+    all_degradations = [*(degradations or []), *audit_degradations]
+    active_manifest = finalize_manifest(
         run_dir,
-        manifest,
+        active_manifest,
         source_count=len(output.sources),
         verification_records=records,
+        degradations=all_degradations,
     )
+    _require_valid_bundle(run_dir)
+    evaluation = GoldenEvaluator().evaluate(run_dir)
+    write_json(run_dir / "golden-eval.json", evaluation)
+    if not evaluation.passed:
+        all_degradations.append(
+            f"golden evaluation below acceptance gate: score={evaluation.score:.2f}"
+        )
+    active_manifest = finalize_manifest(
+        run_dir,
+        active_manifest,
+        source_count=len(output.sources),
+        verification_records=records,
+        degradations=all_degradations,
+    )
+    _require_valid_bundle(run_dir)
+    return FinalizedPackage(output, records, snapshots, active_manifest, evaluation)
+
+
+def _ensure_host_artifacts(run_dir: Path) -> None:
+    defaults = {
+        "codex-last-message.md": "Package finalized through deterministic host tools.\n",
+        "codex-stderr.log": "",
+        "codex-events.jsonl": "",
+    }
+    for name, content in defaults.items():
+        path = run_dir / name
+        if not path.exists():
+            path.write_text(content, encoding="utf-8")
+    metadata = run_dir / "command-metadata.json"
+    if not metadata.exists():
+        write_json(
+            metadata,
+            {
+                "arguments": ["mcp", "finalize-research-package"],
+                "sandbox": "host-managed",
+                "launched": False,
+                "mcp": True,
+            },
+        )
+
+
+def _require_valid_bundle(run_dir: Path) -> None:
     validation = SchemaVerifier().validate(run_dir)
     if not validation.valid:
         raise CodexExecutionError(
             "Rendered bundle validation failed: " + "; ".join(validation.errors)
         )
-    return RunOutcome(run_dir, False, output)
-
-
-def _normalize_unbacked_claims(output: AgentOutput) -> AgentOutput:
-    strong_statuses = {
-        VerificationStatus.MECHANICALLY_VERIFIED,
-        VerificationStatus.INDEPENDENTLY_REPRODUCED,
-        VerificationStatus.STATEMENT_MATCHED,
-        VerificationStatus.REJECTED,
-    }
-    downgraded: list[str] = []
-    opportunities = []
-    for opportunity in output.opportunities:
-        if opportunity.current_status not in strong_statuses:
-            opportunities.append(opportunity)
-            continue
-        downgraded.append(f"{opportunity.id}:{opportunity.current_status.value}")
-        opportunities.append(
-            opportunity.model_copy(
-                update={
-                    "current_status": VerificationStatus.SANITY_CHECKED,
-                    "uncertainties": [
-                        *opportunity.uncertainties,
-                        "The Python host downgraded the model-emitted strong status because no "
-                        "independent verification record was supplied.",
-                    ],
-                }
-            )
-        )
-    if not downgraded:
-        return output
-    note = "Host claim guard downgraded unbacked model statuses to sanity_checked: " + ", ".join(
-        downgraded
-    )
-    return output.model_copy(
-        update={
-            "opportunities": opportunities,
-            "pilot": "Model-reported pilot; not independently executed by the Python host. "
-            + output.pilot,
-            "verification_summary": "Host structural check only; research correctness remains "
-            "unverified without an independent record. " + output.verification_summary,
-            "limitations": [*output.limitations, note],
-        }
-    )
 
 
 def _structured_output_record(output: AgentOutput, request: str) -> VerificationRecord:
@@ -213,3 +303,7 @@ def _structured_output_record(output: AgentOutput, request: str) -> Verification
         verified_at=utc_now(),
         independent_of_generation=True,
     )
+
+
+# Backward-compatible private name retained for existing callers and v0.1 tests.
+_normalize_unbacked_claims = normalize_unbacked_claims

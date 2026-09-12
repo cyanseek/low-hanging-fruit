@@ -4,7 +4,7 @@ title: "Low-Hanging Fruit: AI Research Opportunity Discovery and Verification"
 type: software
 authors:
   - name: "cyanseek"
-version: 0.1.0
+version: 0.2.0
 date-released: 2026-08-17
 license: Apache-2.0
 repository-code: "https://github.com/cyanseek/low-hanging-fruit"

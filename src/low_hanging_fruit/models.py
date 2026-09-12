@@ -4,8 +4,9 @@ from __future__ import annotations
 
 from datetime import datetime
 from enum import StrEnum
+from typing import Self
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
 
 class StrictModel(BaseModel):
@@ -67,6 +68,51 @@ class SourceRecord(StrictModel):
     confidence: float = Field(ge=0.0, le=1.0)
     content_hash: str = Field(pattern=r"^[0-9a-f]{64}$")
     metadata: list[SourceMetadata]
+
+
+class SourceSnapshot(StrictModel):
+    """Independent, bounded retrieval evidence for one source locator."""
+
+    schema_version: str = Field(default="1.0.0", pattern=r"^1\.0\.0$")
+    source_id: str = Field(min_length=1)
+    original_url: str = Field(min_length=1)
+    final_url: str | None
+    retrieved_at: AwareDatetime
+    execution_status: ExecutionStatus
+    trusted_fixture: bool = False
+    safe_url: Assessment
+    reachable: Assessment
+    locator_match: Assessment
+    http_status: int | None = Field(default=None, ge=100, le=599)
+    content_type: str | None = None
+    content_length: int | None = Field(default=None, ge=0)
+    content_hash: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+    checks: list[str] = Field(default_factory=list)
+    errors: list[str] = Field(default_factory=list)
+    conclusion: str = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def validate_execution_contract(self) -> Self:
+        if self.trusted_fixture:
+            if self.execution_status is not ExecutionStatus.SKIPPED:
+                raise ValueError("trusted fixture snapshots must be skipped")
+            return self
+        if self.execution_status is ExecutionStatus.SKIPPED:
+            raise ValueError("only trusted fixture snapshots may be skipped")
+        if self.execution_status is ExecutionStatus.COMPLETED:
+            required = (
+                self.final_url is not None,
+                self.safe_url is Assessment.PASSED,
+                self.reachable is Assessment.PASSED,
+                self.http_status is not None,
+                self.content_length is not None,
+                self.content_hash is not None,
+            )
+            if not all(required):
+                raise ValueError("completed snapshots require successful bounded retrieval fields")
+        if self.execution_status is ExecutionStatus.FAILED and not self.errors:
+            raise ValueError("failed snapshots require at least one error")
+        return self
 
 
 class ScoreBreakdown(StrictModel):
@@ -177,6 +223,67 @@ class VerificationRecord(StrictModel):
     verified_at: AwareDatetime
     independent_of_generation: bool
     reproduction: ReproductionRecord | None = None
+
+
+class GoldenEvalCheck(StrictModel):
+    id: str = Field(min_length=1)
+    description: str = Field(min_length=1)
+    score: float = Field(ge=0.0)
+    max_score: float = Field(gt=0.0)
+    passed: bool
+    hard_gate: bool
+    evidence: list[str] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def validate_score(self) -> Self:
+        if self.score > self.max_score:
+            raise ValueError("check score cannot exceed max_score")
+        return self
+
+
+class GoldenEvalReport(StrictModel):
+    schema_version: str = Field(default="1.0.0", pattern=r"^1\.0\.0$")
+    profile: str = Field(min_length=1)
+    run_dir: str = Field(min_length=1)
+    evaluated_at: AwareDatetime
+    score: float = Field(ge=0.0, le=100.0)
+    passed: bool
+    checks: list[GoldenEvalCheck] = Field(min_length=1)
+    limitations: list[str] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def validate_total(self) -> Self:
+        expected = round(sum(item.score for item in self.checks), 2)
+        if abs(self.score - expected) > 0.001:
+            raise ValueError("evaluation score must equal the sum of check scores")
+        return self
+
+
+class GoldenSuiteCaseResult(StrictModel):
+    id: str = Field(min_length=1)
+    expected: str = Field(min_length=1)
+    observed: str = Field(min_length=1)
+    passed: bool
+    evidence: list[str] = Field(default_factory=list)
+
+
+class GoldenSuiteReport(StrictModel):
+    schema_version: str = Field(default="1.0.0", pattern=r"^1\.0\.0$")
+    suite: str = Field(min_length=1)
+    evaluated_at: AwareDatetime
+    passed: bool
+    passed_cases: int = Field(ge=0)
+    total_cases: int = Field(gt=0)
+    cases: list[GoldenSuiteCaseResult] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def validate_case_counts(self) -> Self:
+        passed_cases = sum(item.passed for item in self.cases)
+        if self.total_cases != len(self.cases) or self.passed_cases != passed_cases:
+            raise ValueError("golden suite counts must match case results")
+        if self.passed is not (passed_cases == self.total_cases):
+            raise ValueError("golden suite pass flag must match case results")
+        return self
 
 
 class RunManifest(StrictModel):

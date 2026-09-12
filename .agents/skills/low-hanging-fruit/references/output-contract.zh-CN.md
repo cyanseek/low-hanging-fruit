@@ -53,7 +53,8 @@
 ## 文件
 
 宿主要求 Skill 写运行包时，创建 `report.md`、`report.html`、`opportunities.json`、
-`sources.json`、`campaign.zh-CN.md`、`campaign.en.md`、`pilot.md`、
+`sources.json`、`source-snapshots.json`、`campaign.zh-CN.md`、`campaign.en.md`、`pilot.md`、
 `verification-plan.md`、`verification-records.json`、`agent-output.json`、
-`codex-last-message.md`、`codex-stderr.log` 和 `run-manifest.json`。CLI 通常会从结构化响应渲染
-并哈希这些文件；不要覆盖宿主管理的桥接日志。
+`codex-last-message.md`、`codex-stderr.log`、`golden-eval.json` 和 `run-manifest.json`。
+CLI 或 MCP 宿主通常根据结构化响应生成独立来源快照、渲染并哈希运行包、执行黄金门槛。
+不要覆盖或虚构宿主管理的桥接日志、独立审计证据或黄金评估结果。
